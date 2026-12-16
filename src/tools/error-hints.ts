@@ -19,6 +19,7 @@ export type ErrorCategory =
   | "network"
   | "local_validation"
   | "config"
+  | "read_only"
   | "unknown";
 
 /** Whether resending the same call can help, as stated on the first line. */
@@ -131,6 +132,13 @@ export function classifyThrownError(err: unknown): ErrorClassification {
   const name = err instanceof Error ? err.name : "";
   const unconfirmed = NOT_RETRIED.test(message);
 
+  if (name === "ReadOnlyBlocked") {
+    return {
+      category: "read_only",
+      retry: "not retryable as-is",
+      hint: "This server is locked to reads. Tell the user the change must be made in Procore itself; do not retry.",
+    };
+  }
   if (name === LOCAL_VALIDATION_ERROR) {
     return { category: "local_validation", retry: "not retryable as-is", hint: "Fix the tool arguments; no request was sent to Procore." };
   }

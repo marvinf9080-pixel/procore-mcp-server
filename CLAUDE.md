@@ -195,6 +195,10 @@ PROCORE_ENV           - "production" (default when unset), "sandbox", or
 PROCORE_GRANT_TYPE    - "authorization_code" (default; `npm run auth` once) or
                         "client_credentials" (service-account/DMSA app; token
                         minted at startup, held in memory, never on disk).
+PROCORE_READ_ONLY     - "true" (default when unset) blocks every non-GET/HEAD
+                        request in src/api/read-only.ts before a token or request
+                        is made; "false" allows writes. Any other value stops the
+                        server at startup.
 PROCORE_TOKEN_PATH    - Optional token file path (default ~/.procore-mcp/tokens.json)
 PROCORE_TOOL_MODE     - "meta" (default) serves only the 7 discovery tools;
                         "all" additionally registers one tool per endpoint.

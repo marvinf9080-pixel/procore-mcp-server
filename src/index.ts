@@ -13,6 +13,7 @@ import {
   type GrantType,
 } from "./auth/oauth.js";
 import { getRequestTimeoutMs } from "./api/request-timeout.js";
+import { isReadOnly } from "./api/read-only.js";
 import { readFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
@@ -74,6 +75,11 @@ async function main(): Promise<void> {
     const timeoutMs = getRequestTimeoutMs();
     console.error(`Procore environment: ${getEnvironment()} (${getApiBaseUrl()})`);
     console.error(`Procore request timeout: ${timeoutMs} ms`);
+    console.error(
+      isReadOnly()
+        ? "Read-only mode: on (only GET requests reach Procore; set PROCORE_READ_ONLY=false to allow changes)"
+        : "Read-only mode: OFF (create, change and delete requests are allowed)"
+    );
   } catch (err) {
     console.error(`ERROR: ${(err as Error).message}`);
     process.exit(1);
