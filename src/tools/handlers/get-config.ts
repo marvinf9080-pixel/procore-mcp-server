@@ -1,6 +1,7 @@
 import { getRuntimeConfig } from "../../api/client.js";
 import { readTokens, isTokenExpired } from "../../auth/token-store.js";
 import { getGrantType } from "../../auth/oauth.js";
+import { isReadOnly } from "../../api/read-only.js";
 
 export async function handleGetConfig(): Promise<string> {
   const runtimeConfig = getRuntimeConfig();
@@ -22,6 +23,12 @@ export async function handleGetConfig(): Promise<string> {
   } else {
     lines.push("Auth: Not authenticated. Run `npm run auth` to set up.");
   }
+
+  lines.push(
+    isReadOnly()
+      ? "Read-only mode: on (create, change and delete calls are blocked)"
+      : "Read-only mode: off (writes allowed)"
+  );
 
   // Company ID
   const companyId =

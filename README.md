@@ -72,6 +72,21 @@ back to production. The server logs the resolved environment and API host on sta
 PROCORE_ENV=sandbox
 ```
 
+### Read-only mode (on by default)
+
+This fork only reads from Procore unless told otherwise. With `PROCORE_READ_ONLY`
+unset or `true`, every POST, PUT, PATCH and DELETE is refused before any request
+is sent, and the tool result says so. GET requests work normally. To allow
+changes, set it explicitly:
+
+```env
+PROCORE_READ_ONLY=false
+```
+
+Any other value is rejected at startup. `procore_get_config` and the startup log
+show which mode is on. Note that a few Procore endpoints use POST for searches or
+reports; those are blocked too while the lock is on.
+
 ### Service-account (client credentials) mode
 
 To run unattended with a Procore Developer Managed Service Account (DMSA) app instead

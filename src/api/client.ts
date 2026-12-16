@@ -3,6 +3,7 @@ import { defaultCompanyId, withContextDefaults } from "./request-context.js";
 import type { ProcoreApiResponse, ApiCallOptions } from "./types.js";
 import { getRequestTimeoutMs, isTimeoutError } from "./request-timeout.js";
 import { isRetryable, notRetriedNotice } from "./retry-policy.js";
+import { assertMethodAllowed } from "./read-only.js";
 const MAX_RETRIES = 3;
 const RETRY_BASE_MS = 1000;
 
@@ -102,6 +103,8 @@ export async function procoreApiCall(
   // Validated on every call (and at startup in src/index.ts): a bad value throws.
   const timeoutMs = getRequestTimeoutMs();
   const verb = method.toUpperCase();
+  // Refuse writes before fetching a token, so a blocked call never touches Procore.
+  assertMethodAllowed(verb);
 
   // Get auth token
   const token = await getValidAccessToken();
